@@ -1,137 +1,292 @@
-# **Power-BI-Mastery-Dynamic-Dashboards-Advanced-DAX**  
+<div align="center">
 
-### 📊 **Project Overview**  
-This project showcases an **Advanced Power BI Sales Dashboard**, incorporating **dynamic bookmarks, complex DAX calculations, and interactive storytelling techniques** to analyze business sales performance. Designed to **track key financial metrics**, the dashboard provides insights for both **executive-level decision-making** and **operational-level performance analysis**.  
+# Sales Performance Analysis Dashboard
 
----
+**An end-to-end Power BI solution for sales, profitability and customer satisfaction analytics**
 
-## **📊 Dashboard Preview**  
-[Click to view dashboard via Power BI web Link](https://app.powerbi.com/view?r=eyJrIjoiNTQ0YTllMGItMjUxNi00ZDdiLThmZmUtMGQxNWI4ODdkMGExIiwidCI6IjY3NmQ5MDg1LTQzMjMtNDc2NS1iZTVjLWNjMDdlMTEyMTA5MiJ9) 
+![Power BI](https://img.shields.io/badge/Power%20BI-F2C811?style=for-the-badge&logo=powerbi&logoColor=black)
+![DAX](https://img.shields.io/badge/DAX-0078D4?style=for-the-badge)
+![Power Query](https://img.shields.io/badge/Power%20Query%20(M)-217346?style=for-the-badge)
+![Excel](https://img.shields.io/badge/Excel-1D6F42?style=for-the-badge&logo=microsoftexcel&logoColor=white)
 
-<div style="display: flex; flex-direction: row;">
-  <img src="Icons & Screenshots/Dashboard.gif" alt="Dashboard" width="400" style="margin-right: 20px;">
+[**Live Dashboard**](https://app.powerbi.com/view?r=eyJrIjoiNTQ0YTllMGItMjUxNi00ZDdiLThmZmUtMGQxNWI4ODdkMGExIiwidCI6IjY3NmQ5MDg1LTQzMjMtNDc2NS1iZTVjLWNjMDdlMTEyMTA5MiJ9) · [**Architecture**](#architecture) · [**DAX**](#dax-engineering) · [**Insights**](#key-insights) · [**Setup**](#getting-started)
+
+<img src="Icons%20%26%20Screenshots/Dashboard.gif" alt="Sales Performance Dashboard demo" width="900">
+
 </div>
 
 ---
 
-### 🏢 **Industry Use Case**  
-Sales performance analysis is critical for organizations looking to **optimize revenue, monitor trends, and enhance strategic decision-making**. This project applies **best practices in business intelligence (BI) and data visualization** to provide actionable insights into **YoY growth, customer satisfaction, and profitability**.  
+## Executive Summary
+
+This project turns **15,000 retail transactions (2019–2023)** into an interactive decision-support dashboard, prepared for **Primedsoft Limited**. It covers data preparation, dimensional modelling, time intelligence in DAX and report design.
+
+| Total Sales | Total Profit | Profit Margin | Units Sold | Avg. Satisfaction |
+|:---:|:---:|:---:|:---:|:---:|
+| **₦76.9M** | **₦23.0M** | **29.9%** | **837,842** | **3.99 / 5** |
+
+> **2023 vs 2022:** Sales −1.1% · Profit −1.0% · Units −1.3%
+
+## Business Objectives
+
+| # | Business question | Metrics |
+|---|---|---|
+| 1 | Which products drive volume and revenue? | Units, Sales |
+| 2 | Which regions lead or lag? | Sales and Profit by Region |
+| 3 | Where are margins strongest? | Profit Margin |
+| 4 | How satisfied are customers? | Satisfaction Score |
+| 5 | Is the business growing? | Year-over-Year Growth |
 
 ---
 
-## **🔹 Key Features & Functionalities**  
+## Architecture
 
-### **📌 Executive-Level Insights**  
-- **YoY Growth Analysis:** High-level growth trends using **REMOVEFILTERS()** to ensure business-wide visibility.  
-- **Gross Sales & Profit KPIs:** Key financial indicators with comparisons to historical performance.  
-- **Customer Satisfaction Score:** Aggregated customer feedback displayed dynamically.  
-
-### **📌 Operational-Level Insights**  
-- **Monthly & Yearly Trend Analysis:** Performance tracking over time, responding to slicer selections.  
-- **Dynamic Bookmarking:** Interactive navigation for seamless storytelling.  
-- **DAX-Based Performance Metrics:** Implementing **calculated measures for in-depth analysis** of sales trends.  
-
-### **📌 Advanced DAX Calculations**  
-- **Dynamic YoY Growth:**  
-   - **Executive View:** Business-wide perspective ignoring slicer filters.  
-   - **Operational View:** YoY growth influenced by user-selected filters.  
-- **Customer Satisfaction Score:** Aggregating satisfaction ratings dynamically.  
-
----
-
-## **🛠️ Technologies & Tools Used**  
-| **Technology** | **Purpose** |  
-|---------------|------------|  
-| Power BI | Data visualization & dashboard development |  
-| DAX (Data Analysis Expressions) | Advanced calculations & KPIs |  
-| Power Query | Data transformation & cleansing |  
-| SQL (optional) | Data extraction & preprocessing |  
-| Excel | Initial dataset review & structuring |  
-
----
-
-## **📂 Project Structure**  
-```bash
-📁 Sales-Performance-Analysis
-│── 📂 Data          # Contains raw & cleaned data files  
-│── 📂 PowerBI       # Power BI .pbix file with reports  
-│── 📂 DAX           # Custom DAX scripts & calculations  
-│── 📂 Screenshots   # Dashboard previews & insights  
-│── 📜 README.md     # Documentation (this file)  
+```mermaid
+flowchart LR
+    subgraph Source
+        A[("Excel Workbook")]
+    end
+    subgraph ETL["Power Query"]
+        B["Type casting"] --> C["Column cleanup"] --> D["Calendar generation"]
+    end
+    subgraph Model["Semantic Model"]
+        E["Star-style schema"] --> F["DAX measures"]
+    end
+    subgraph Delivery
+        G["Interactive report"] --> H["Power BI Service"]
+    end
+    A --> B
+    D --> E
+    F --> G
 ```
 
+| Layer | Technology | Responsibility |
+|---|---|---|
+| Source | Excel | Transactions and subcategory lookup |
+| Transformation | Power Query (M) | Data types, `Hour` column, calendar table |
+| Model | Power BI | Relationships between fact, dimension and calendar |
+| Calculation | DAX | KPIs, time intelligence, correlation |
+| Presentation | Power BI report | Cards, matrices, charts, slicers, bookmarks |
+| Delivery | Power BI Service | Public web view |
 
-## **📌 DAX Code Snippets**  
+---
 
-### **YoY Growth – Executive Level**  
-```DAX
-Executive YoY% Dynamic = 
-VAR _LatestYear = 
-    CALCULATE( MAX( CalendarTable[Year] ), ALL( CalendarTable ) )
+## Data Model
 
-VAR _PreviousYear = _LatestYear - 1
-
-VAR _Current12MonthSales = 
-    CALCULATE(
-        Measures_Sales[Total Sales], 
-        CalendarTable[Year] = _LatestYear,
-        REMOVEFILTERS( CalendarTable )
-    )
-
-VAR _Previous12MonthSales = 
-    CALCULATE(
-        Measures_Sales[Total Sales], 
-        CalendarTable[Year] = _PreviousYear,
-        REMOVEFILTERS( CalendarTable )
-    )
-
-VAR _Result =
-    IF(
-        NOT(ISBLANK(_Previous12MonthSales)), 
-        (_Current12MonthSales - _Previous12MonthSales) / _Previous12MonthSales, 
-        BLANK()
-    )
-
-RETURN _Result
+```mermaid
+erDiagram
+    DimensionTable ||--o{ FactTable : "Subcategory"
+    CalendarTable ||--o{ FactTable : "Date = DateTime"
+    DimensionTable {
+        text Subcategory
+        text Category
+        int Overall_Sales
+    }
+    FactTable {
+        text Category
+        text Subcategory
+        text Region
+        date DateTime
+        int Sales
+        decimal Profit
+        number Units_Sold
+        number Customer_Satisfaction
+        int Hour
+    }
+    CalendarTable {
+        date Date
+        int Year
+        int Month
+        text Quarter
+        text Year_Month
+    }
 ```
+
+<details>
+<summary><b>Data dictionary</b></summary>
+
+| Column | Description |
+|---|---|
+| `Category` / `Subcategory` | Product hierarchy |
+| `Region` | North, South, East or West |
+| `DateTime` | Transaction date |
+| `Sales` | Transaction sales value |
+| `Profit` | Transaction profit |
+| `Units Sold` | Quantity sold |
+| `Customer Satisfaction` | Rating on a 5-point scale |
+| `Hour` | Hour of transaction, derived in Power Query |
+
+</details>
+
 ---
 
-## **🚀 How to Use This Project**  
-1️⃣ **Clone the Repository**  
+## Report Design
+
+One page, four bookmark-driven views, with **Year** and **Month** slicers.
+
+| View | Purpose |
+|---|---|
+| **Units** | Volume by region, category and subcategory |
+| **Sales** | Revenue performance |
+| **Profit** | Profit, margin and regional profitability |
+| **Customer** | Satisfaction and its relationship with sales and profit |
+
+---
+
+## DAX Engineering
+
+Measures are organised into four tables: `Measures_Sales`, `Measures_Profit`, `Measures_Unit` and `Measures_Customers`.
+
+<details>
+<summary><b>Rolling 12-month YoY growth</b></summary>
+
+```dax
+Gross Sales YoY% Dynamic =
+VAR _LatestVisiblePeriod = MAX(CalendarTable[Year-Month])
+VAR _CurrentMonthStart =
+    CALCULATE(
+        MIN(CalendarTable[Date]),
+        CalendarTable[Year-Month] = _LatestVisiblePeriod
+    )
+VAR _Previous =
+    CALCULATE(
+        [Total Sales],
+        REMOVEFILTERS(CalendarTable),
+        DATESBETWEEN(
+            CalendarTable[Date],
+            EOMONTH(_CurrentMonthStart, -24) + 1,
+            EOMONTH(_CurrentMonthStart, -12)
+        )
+    )
+VAR _Current =
+    CALCULATE(
+        [Total Sales],
+        REMOVEFILTERS(CalendarTable),
+        DATESBETWEEN(
+            CalendarTable[Date],
+            EOMONTH(_CurrentMonthStart, -12) + 1,
+            EOMONTH(_CurrentMonthStart, 0)
+        )
+    )
+RETURN
+    IF(_Previous > 0, DIVIDE(_Current - _Previous, _Previous))
+```
+</details>
+
+<details>
+<summary><b>Executive YoY (ignores date slicers)</b></summary>
+
+```dax
+Executive YoY% Dynamic =
+VAR _LatestYear = CALCULATE(MAX(CalendarTable[Year]), ALL(CalendarTable))
+VAR _Current =
+    CALCULATE([Total Sales], REMOVEFILTERS(CalendarTable), CalendarTable[Year] = _LatestYear)
+VAR _Previous =
+    CALCULATE([Total Sales], REMOVEFILTERS(CalendarTable), CalendarTable[Year] = _LatestYear - 1)
+RETURN
+    IF(NOT ISBLANK(_Current), DIVIDE(_Current - _Previous, _Previous))
+```
+</details>
+
+<details>
+<summary><b>Satisfaction vs. Sales correlation</b></summary>
+
+```dax
+Satisfaction vs. Sales Correlation =
+VAR SalesStd = STDEV.P(FactTable[Sales])
+VAR SatStd = STDEV.P(FactTable[Customer Satisfaction])
+VAR SalesMean = AVERAGE(FactTable[Sales])
+VAR SatMean = AVERAGE(FactTable[Customer Satisfaction])
+RETURN
+    DIVIDE(
+        SUMX(
+            FactTable,
+            (FactTable[Sales] - SalesMean) * (FactTable[Customer Satisfaction] - SatMean)
+        ),
+        COUNTROWS(FactTable) * SalesStd * SatStd
+    )
+```
+</details>
+
+---
+
+## Key Insights
+
+### Regional performance
+
+| Rank | Region | Sales | Profit | Units | Satisfaction |
+|:---:|---|---:|---:|---:|---:|
+| 1 | South | ₦19.76M | ₦5.92M | 216,670 | 4.00 |
+| 2 | East | ₦19.36M | ₦5.82M | 210,965 | 4.01 |
+| 3 | West | ₦19.09M | ₦5.68M | 208,338 | 4.00 |
+| 4 | North | ₦18.67M | ₦5.60M | 201,869 | 3.97 |
+
+### Product performance
+
+- **Sports & Outdoors** leads categories with ₦15.7M sales and ₦4.7M profit.
+- **Accessories** is the top subcategory name (₦6.3M across two categories).
+- **Clothing** has the highest margin (30.6%); **Shoes** the lowest (29.2%).
+
+### Recommendations
+
+1. Investigate North, which trails on sales and satisfaction by a small margin.
+2. Protect stock availability for top-selling subcategories.
+3. Test product bundles to raise profit per transaction.
+4. Analyse the 2022–2023 decline month by month.
+
+---
+
+## Engineering Standards
+
+| Area | Practice |
+|---|---|
+| Modelling | Dedicated calendar and measure tables |
+| DAX | `VAR` for readability, `DIVIDE()` for safe division |
+| UX | Bookmarks to reduce clutter, consistent KPI cards |
+| Data quality | 85 zero-sales records (0.57%) identified for review |
+
+## Roadmap
+
+- [ ] Parameterise the data source path
+- [ ] Use a `Category + Subcategory` composite key
+- [ ] Correct table YoY growth when no year is selected
+- [ ] Disable Auto date/time
+- [ ] Configure scheduled refresh and row-level security
+
+---
+
+## Getting Started
+
+**Prerequisite:** Power BI Desktop
+
 ```bash
-git clone https://github.com/yourusername/Sales-Performance-Analysis.git
-```  
-2️⃣ **Open Power BI and Load the `.pbix` File**  
-3️⃣ **Explore the Dashboard & Interact with Slicers**  
-4️⃣ **Review DAX Scripts for Advanced Insights**  
+git clone https://github.com/<your-username>/Power-BI-Mastery-Dynamic-Dashboards-Advanced-DAX.git
+```
+
+1. Open `Sales_Performance_Analysis_dashboard1.pbix`.
+2. Go to **Transform data → Data source settings → Change Source**.
+3. Select your copy of `Retail_Dataset.xlsx`.
+4. Click **Refresh**.
+
+## Repository Structure
+
+```text
+├── Data/                  Retail_Dataset.xlsx
+├── PowerBI/               Sales_Performance_Analysis_dashboard1.pbix
+├── DAX/                   MoM_YoY_Measures.zip (reference templates)
+├── Reports/               Sales_Performance_Analysis_Report.docx
+├── Icons & Screenshots/   Dashboard.gif
+└── README.md
+```
 
 ---
 
-## **🔮 Key Learnings & Takeaways**  
-✔️ **Understanding YoY Analysis** at both executive and operational levels  
-✔️ **Building Interactive Power BI Dashboards** with bookmarks & storytelling  
-✔️ **Writing Optimized DAX Measures** for business performance analysis  
-✔️ **Using REMOVEFILTERS vs ALL in DAX** for strategic reporting  
+<div align="center">
 
----
+**Connect**
 
-## **🎯 Target Audience**  
-✅ **Data Analysts & BI Professionals** – Learn how to implement advanced Power BI techniques  
-✅ **Recruiters & Hiring Managers** – Evaluate Power BI skills with a practical case study  
-✅ **Businesses & Clients** – Gain insights into sales trends & data-driven decision-making  
+[LinkedIn](https://www.linkedin.com/in/shanawazahmed599/) · [Portfolio](https://portfolio-self-omega-fyy4tm25dn.vercel.app/) · shanawazahmed599@gmail.com
 
----
+If this project helped you, consider giving it a ⭐
 
-## **📢 Connect With Me**  
-🔗 **LinkedIn:** [Connect](https://www.linkedin.com/in/shanawazahmed599/)  
-🔗 **Portfolio:** [Portfolio Link](https://portfolio-self-omega-fyy4tm25dn.vercel.app/)  
-📧 **Email:** shanawazahmed599@gmail.com  
-
-🙌 If you find this project useful, don't forget to ⭐ **star** the repository! 🚀  
-
----
-
-### **📌 Final Thoughts**  
-This project **bridges the gap between executive-level and operational analytics**, offering insights into how **advanced Power BI dashboards** can drive **business decisions with data**.  
-
-Looking forward to your feedback & contributions! 💡🔥
+</div>
