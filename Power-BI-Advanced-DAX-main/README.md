@@ -123,9 +123,9 @@ git clone https://github.com/yourusername/Sales-Performance-Analysis.git
 ---
 
 ## **📢 Connect With Me**  
-🔗 **LinkedIn:** [Connect](https://www.linkedin.com/in/israeljosiah/)  
-🔗 **Portfolio:** [Portfolio Link](https://www.datascienceportfol.io/IsraelJosiah)  
-📧 **Email:** Israeljvow@gmail.com  
+🔗 **LinkedIn:** [Connect](https://www.linkedin.com/in/shanawazahmed599/)  
+🔗 **Portfolio:** [Portfolio Link](https://portfolio-self-omega-fyy4tm25dn.vercel.app/)  
+📧 **Email:** shanawazahmed599@gmail.com  
 
 🙌 If you find this project useful, don't forget to ⭐ **star** the repository! 🚀  
 
